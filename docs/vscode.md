@@ -60,7 +60,7 @@
    test -f "$S/docs/vscode.md" && test -f "$S/.github/skills/openspec-lead/SKILL.md" && echo 新版 || echo 舊版
    ```
 
-   2027-01-01 時 GitHub 的 `main` 還是舊版，skill 資料夾叫 `lead`，所以 clone 會拿到舊版。新版合併並推送之前，要請使用者提供新版的本機副本。
+   舊版的 skill 資料夾叫 `lead`，不適用這份說明。本機副本是舊版時，請使用者更新到 GitHub 的 `main`，或重新 clone 到另一個資料夾。
 
 4. 檢查目標專案有沒有同名檔案。有任何輸出就先問使用者，下一步會覆蓋它們：
 
