@@ -7,7 +7,7 @@
 目標專案要先跑過 `openspec init`，並有一個寫好 tasks.md 的 change。在這個 repo 的根目錄執行：
 
 ```bash
-T=<目標專案路徑>; mkdir -p "$T/.github" "$T/.claude" && cp -R .github/agents .github/skills "$T/.github/" && cp -R .claude/agents .claude/skills "$T/.claude/"
+T="/替換成/目標專案的絕對路徑"; mkdir -p "$T/.github" "$T/.claude" && cp -R .github/agents .github/skills "$T/.github/" && cp -R .claude/agents .claude/skills "$T/.claude/"
 ```
 
 接著在聊天輸入 `/openspec-lead <change 名稱>`，兩個平台都一樣。

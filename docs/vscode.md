@@ -4,7 +4,7 @@
 
 - [適用範圍與驗證狀態](#適用範圍與驗證狀態)：哪些內容還沒實測
 - [1. 前置條件](#1-前置條件)：版本、帳號、專案狀態
-- [2. 安裝](#2-安裝)：複製哪些檔案、放哪裡、安裝後的檢查指令
+- [2. 安裝](#2-安裝)：取得來源與版本檢查、複製、提交，以及 Windows 和 Claude Code 的做法
 - [3. 確認 VS Code 已載入](#3-確認-vs-code-已載入)：需要使用者操作的檢查與 subagent 小檢查
 - [4. 啟動](#4-啟動)：指令、權限、執行中的限制
 - [5. 執行過程與產出](#5-執行過程與產出)：步驟順序、產出檔案、停止條件
@@ -22,39 +22,108 @@
 
 ## 1. 前置條件
 
-- VS Code 用最新版，最低建議 1.147。較舊的版本有 subagent 拿不到工具和引導訊息延遲的問題，見第 8 節。
+- VS Code 用最新版，最低建議 1.147。用 `code --version` 查；沒有 `code` 指令時，請使用者從 VS Code 的「關於」查看。較舊的版本有 subagent 拿不到工具和引導訊息延遲的問題，見第 8 節。
 - 已登入可以使用 Copilot 的 GitHub 帳號。Copilot harness 內建在 VS Code，不用另外裝 Copilot CLI。[[設定]][setup] [[harness]][harness]
+- Copilot 目前不能用時（例如訂閱過期），仍然可以完成第 2 節的檔案安裝。第 3 節需要 Copilot 的檢查一律標「無法確認」，不要回報為通過，也不要進行第 4 節。
 - `openspec --version` 可以執行。試跑環境裝的是 1.2.0，2.x 未實測。[[OpenSpec]][openspec]
 - 目標專案是 git repo，跑過 `openspec init`，並有一個寫好 `tasks.md` 的 change。用 `openspec list --json` 確認。
 
 ## 2. 安裝
 
-來源是這個 repo，目的地是目標專案，相對路徑相同：
+要複製的檔案，在來源和目標專案裡的相對路徑相同：
 
 - `.github/skills/openspec-lead/`：整個資料夾，包含 `templates/`
 - `.github/agents/generator.agent.md`
 - `.github/agents/code-reviewer.agent.md`
 - `.github/agents/evaluator.agent.md`
 
-1. 檢查目標專案有沒有同名檔案。有的話先問使用者，下一步會覆蓋它們。
-2. 在這個 repo 的根目錄執行（macOS、Linux）：
+下面的指令用 `S` 代表來源 repo、`T` 代表目標專案。每次開新的 shell 都要重新設定。
+
+### macOS 與 Linux
+
+1. 設定路徑。**兩個值都要換成實際的絕對路徑**，保留引號，路徑才可以有空格：
 
    ```bash
-   T=<目標專案路徑>; mkdir -p "$T/.github" && cp -R .github/agents .github/skills "$T/.github/"
+   S="/替換成/OpenspecLeadSkill"
+   T="/替換成/目標專案"
    ```
 
-3. 在目標專案的根目錄檢查，要列出 3 個 agent 檔、`SKILL.md` 和 5 個 template：
+2. 取得來源。已有本機副本就略過 clone，直接做下一步的版本檢查：
 
    ```bash
-   ls .github/agents/{generator,code-reviewer,evaluator}.agent.md .github/skills/openspec-lead/SKILL.md .github/skills/openspec-lead/templates/*.md
+   git clone https://github.com/cardze/OpenspecLeadSkill.git "$S"
    ```
 
-4. 在目標專案提交這些檔案。lead 開工前會檢查 `git status`，有未提交的改動就會停下來問使用者。
+3. 確認來源是新版。輸出「舊版」就停下來告訴使用者，不要安裝：
 
-限制：
+   ```bash
+   test -f "$S/docs/vscode.md" && test -f "$S/.github/skills/openspec-lead/SKILL.md" && echo 新版 || echo 舊版
+   ```
+
+   2027-01-01 時 GitHub 的 `main` 還是舊版，skill 資料夾叫 `lead`，所以 clone 會拿到舊版。新版合併並推送之前，要請使用者提供新版的本機副本。
+
+4. 檢查目標專案有沒有同名檔案。有任何輸出就先問使用者，下一步會覆蓋它們：
+
+   ```bash
+   ls -d "$T/.github/skills/openspec-lead" "$T"/.github/agents/{generator,code-reviewer,evaluator}.agent.md 2>/dev/null
+   ```
+
+5. 複製：
+
+   ```bash
+   mkdir -p "$T/.github/agents" "$T/.github/skills"
+   cp -R "$S/.github/skills/openspec-lead" "$T/.github/skills/"
+   cp "$S"/.github/agents/{generator,code-reviewer,evaluator}.agent.md "$T/.github/agents/"
+   ```
+
+6. 檢查內容和來源相同。沒有輸出才算通過：
+
+   ```bash
+   diff -r "$S/.github/skills/openspec-lead" "$T/.github/skills/openspec-lead"
+   for a in generator code-reviewer evaluator; do diff "$S/.github/agents/$a.agent.md" "$T/.github/agents/$a.agent.md"; done
+   ```
+
+7. 提交，只包含這次安裝的檔案。lead 開工前會檢查 `git status`，有未提交的改動就會停下來問使用者：
+
+   ```bash
+   cd "$T"
+   F=(.github/skills/openspec-lead .github/agents/{generator,code-reviewer,evaluator}.agent.md)
+   git add -- "${F[@]}" && git commit -m "Add openspec-lead skill and agents" -- "${F[@]}"
+   ```
+
+### Windows
+
+步驟和檢查項目相同，複製改用 PowerShell（**未實測**）：
+
+```powershell
+$S = "C:\替換成\OpenspecLeadSkill"
+$T = "C:\替換成\目標專案"
+Test-Path "$S\docs\vscode.md"   # True 才是新版
+New-Item -ItemType Directory -Force "$T\.github\agents", "$T\.github\skills"
+Copy-Item -Recurse -Force "$S\.github\skills\openspec-lead" "$T\.github\skills\"
+"generator", "code-reviewer", "evaluator" | ForEach-Object { Copy-Item -Force "$S\.github\agents\$_.agent.md" "$T\.github\agents\" }
+```
+
+### 也要在 Claude Code 使用
+
+上面的步驟只安裝 VS Code 用的檔案。Claude Code 從 `.claude/` 讀取，還要加上指向 `.github/` 的符號連結。先完成上面的安裝，再檢查有沒有同名檔案（macOS、Linux）。有任何輸出就先問使用者，不要往下做：
+
+```bash
+ls -d "$T/.claude/skills/openspec-lead" "$T"/.claude/agents/{generator,code-reviewer,evaluator}.md 2>/dev/null
+```
+
+```bash
+cd "$T" && mkdir -p .claude/agents .claude/skills
+ln -s ../../.github/skills/openspec-lead .claude/skills/openspec-lead
+for a in generator code-reviewer evaluator; do ln -s "../../.github/agents/$a.agent.md" ".claude/agents/$a.md"; done
+F=(.claude/skills/openspec-lead .claude/agents/{generator,code-reviewer,evaluator}.md)
+git add -- "${F[@]}" && git commit -m "Link openspec-lead for Claude Code" -- "${F[@]}"
+```
+
+### 安裝的限制
 
 - 不要改 skill 的資料夾名稱，它必須和 `SKILL.md` 的 `name` 相同。[[Skills]][skills]
-- 只用 VS Code 時不用複製 `.claude/`。兩個平台都用時照 [README](../README.md) 複製。Copilot CLI 兩個資料夾都讀，同一個 agent 以 `.github/agents/` 為準 [[CLI]][cli]；VS Code 是否相同未實測。
+- Copilot CLI 的 `.github/agents/` 和 `.claude/agents/` 都會讀，同一個 agent 以 `.github/agents/` 為準 [[CLI]][cli]；VS Code 是否相同未實測。
 
 ## 3. 確認 VS Code 已載入
 
