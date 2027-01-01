@@ -12,6 +12,8 @@ T=<目標專案路徑>; mkdir -p "$T/.github" "$T/.claude" && cp -R .github/agen
 
 接著在聊天輸入 `/openspec-lead <change 名稱>`，兩個平台都一樣。
 
+在 VS Code 上使用，請看 [VS Code 安裝與使用說明](docs/vscode.md)。VS Code 的部分還沒有實測過。
+
 ## 檔案
 
 | 檔案 | 內容 |
