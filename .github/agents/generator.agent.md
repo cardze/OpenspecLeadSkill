@@ -1,7 +1,7 @@
 ---
 name: generator
-description: 實作 lead 派來的一整個切片（一組相關的 openspec task）。只改程式碼與測試，不動 openspec 文件。由 lead 流程呼叫。
-tools: [read, search, edit, execute, web, todo]
+description: 實作 lead 派來的一整個切片（一組相關的 openspec task）。只改程式碼與測試，不動 openspec 文件。由 openspec-lead 流程呼叫。
+tools: [Read, Grep, Glob, Edit, Write, Bash, WebSearch, WebFetch, TodoWrite]
 user-invocable: false
 ---
 

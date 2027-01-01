@@ -1,0 +1,1 @@
+../../.github/agents/generator.agent.md

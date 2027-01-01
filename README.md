@@ -1,11 +1,24 @@
 # OpenSpec lead skill
 
-給 VS Code Copilot harness 用的 skill 與 agent 檔案，用來實作 [OpenSpec](https://github.com/Fission-AI/OpenSpec) change。
+用來實作 [OpenSpec](https://github.com/Fission-AI/OpenSpec) change 的 skill 與 agent 檔案，VS Code 的 Copilot harness 和 Claude Code 共用同一份規則。
 
-把 `.github/agents` 和 `.github/skills/lead` 複製到目標專案的 `.github` 底下，專案要先跑過 `openspec init` 並有一個寫好 tasks.md 的 change。接著在聊天輸入 `/lead <change 名稱>`。
+## 使用
+
+目標專案要先跑過 `openspec init`，並有一個寫好 tasks.md 的 change。在這個 repo 的根目錄執行：
+
+```bash
+T=<目標專案路徑>; mkdir -p "$T/.github" "$T/.claude" && cp -R .github/agents .github/skills "$T/.github/" && cp -R .claude/agents .claude/skills "$T/.claude/"
+```
+
+接著在聊天輸入 `/openspec-lead <change 名稱>`，兩個平台都一樣。
+
+## 檔案
 
 | 檔案 | 內容 |
 |---|---|
-| `.github/skills/lead/SKILL.md` | 分類、切片、派工與失敗處理 |
-| `.github/skills/lead/templates/` | 每次派工時填入的內容，以及切片紀錄的格式 |
+| `.github/skills/openspec-lead/SKILL.md` | 分類、切片、派工與失敗處理 |
+| `.github/skills/openspec-lead/templates/` | 每次派工時填入的內容，以及切片紀錄的格式 |
 | `.github/agents/` | generator、code-reviewer、evaluator 的固定角色規則 |
+| `.claude/` | 給 Claude Code 讀的符號連結，指向上面的檔案 |
+
+只改 `.github` 底下的檔案，`.claude` 會跟著變。agent 的 `tools` 用 Claude Code 的工具名稱，GitHub 文件把這些名稱列為 Copilot 也接受的別名。

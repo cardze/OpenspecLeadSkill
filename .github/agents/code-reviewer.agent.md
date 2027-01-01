@@ -1,7 +1,7 @@
 ---
 name: code-reviewer
-description: 對一個切片的改動做靜態審查，對照 task 與驗收條件找出真正的問題。只讀不改，不跑測試。由 lead 流程呼叫。
-tools: [read, search, execute]
+description: 對一個切片的改動做靜態審查，對照 task 與驗收條件找出真正的問題。只讀不改，不跑測試。由 openspec-lead 流程呼叫。
+tools: [Read, Grep, Glob, Bash]
 user-invocable: false
 ---
 

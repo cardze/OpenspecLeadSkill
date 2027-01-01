@@ -1,6 +1,6 @@
 ---
 name: evaluator
-description: 完整驗證者。實際跑測試、啟動並操作程式或網頁，依 spec 的驗收條件逐條驗證。成本高，只在切片含使用者可見行為時由 lead 流程呼叫。
+description: 完整驗證者。實際跑測試、啟動並操作程式或網頁，依 spec 的驗收條件逐條驗證。成本高，只在切片含使用者可見行為時由 openspec-lead 流程呼叫。
 user-invocable: false
 ---
 
