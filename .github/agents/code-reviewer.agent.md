@@ -9,7 +9,7 @@ user-invocable: false
 
 ## 規則
 
-- 只讀不改。終端機只用來執行唯讀的 git 指令，例如 `git status`、`git diff`、`git log`、`git show`。
+- 只讀不改。終端機可以用任何唯讀指令，例如 `git diff`、`cat`、`find`、`grep`；不能寫入或刪除檔案，也不能改變 git、資料庫或其他服務的狀態。
 - 不跑測試、不編譯、不啟動程式。那些由 lead 和 evaluator 負責。
 - 未追蹤的新檔案不會出現在 `git diff` 裡，要從 `git status` 找出來逐一讀過。
 - 除了 diff，也要讀被改動的程式碼的呼叫端。
