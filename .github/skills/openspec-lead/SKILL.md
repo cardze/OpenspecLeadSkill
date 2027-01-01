@@ -24,7 +24,7 @@ argument-hint: "[change 名稱]"
 2. 執行 `openspec instructions apply --change "<名稱>" --json`，讀完 `contextFiles` 列出的所有檔案。`state` 是 `blocked` 就停下回報。
 3. 執行 `git status`。有未提交的改動時，停下問使用者怎麼處理；改動只在這個 change 的 openspec 文件裡，就先把它們提交。目前在預設分支上時，先建立並切換到 `change/<名稱>` 分支。
 4. 確認 `openspec/verify-manual.md` 存在。沒有就依專案的 README 和設定檔建立，寫明：安裝、啟動、網址或進入點、測試指令、型別檢查或編譯指令、migration 的套用與退回指令、測試資料。不適用的項目寫「無」。還沒有程式碼的新專案先寫預計的做法，切片完成後再更新。
-5. 這個 change 已經有 `slices.md` 時，從第一個未完成的切片接著做，不要重新規劃。
+5. 這個 change 已經有 `slices.md` 時，從第一個未完成的切片接著做，不要重新規劃。「分類審查」還是未執行時，先補做。
 
 ## 2. 分類與切片
 
@@ -57,7 +57,15 @@ argument-hint: "[change 名稱]"
 
 輕量檢查是指：能編譯、型別檢查通過、migration 能套用也能退回。只跑專案適用的項目。migration 只對本機或測試用的資料庫執行。
 
-用 [slices template](./templates/slices.md) 在 change 資料夾建立 `slices.md`，並提交。接著用幾句話告訴使用者切片計畫，以及做到哪些 task 時會跑完整驗證，然後直接開工，不必等回覆。
+用 [slices template](./templates/slices.md) 在 change 資料夾建立 `slices.md`，並提交。
+
+開工前讓 `code-reviewer` 檢查一次分類，避免該跑完整驗證的 task 被跳過：
+
+1. 填 [分類審查 template](./templates/classification-review.md)，呼叫 `code-reviewer`。
+2. 它認為某個 task 該用更重的類別時，直接採用較重的，不要爭論。例外是使用者自己標的類別：維持標記，並把 reviewer 的理由告訴使用者。
+3. 依新的分類調整切片與驗證深度，把結果記進 `slices.md` 並提交。整個 change 只審查這一次，調整後不再重審。
+
+接著用幾句話告訴使用者切片計畫、分類審查改了什麼，以及做到哪些 task 時會跑完整驗證，然後直接開工，不必等回覆。
 
 ## 3. 執行每個切片
 
