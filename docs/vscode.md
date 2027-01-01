@@ -32,7 +32,7 @@
 
 要複製的檔案，在來源和目標專案裡的相對路徑相同：
 
-- `.github/skills/openspec-lead/`：整個資料夾，包含 `templates/`
+- `.github/skills/openspec-lead/`：整個資料夾，包含 `references/` 與 `templates/`
 - `.github/agents/generator.agent.md`
 - `.github/agents/code-reviewer.agent.md`
 - `.github/agents/evaluator.agent.md`
@@ -171,7 +171,7 @@ git add -- "${F[@]}" && git commit -m "Link openspec-lead for Claude Code" -- "$
 3. 每個切片依序執行，一次只跑一個 subagent：`generator` 實作 → lead 跑編譯、型別檢查、migration，含 B 或 C 時加單元測試 → `code-reviewer` 靜態審查 → 含 C 時由 `evaluator` 實際操作驗證 → 提交一個本機 commit，不 push。
 4. 結束：列出各切片結果、未經完整驗證的 task 與原因，以及 `openspec/verify-manual.md` 的「真人驗收步驟」。
 
-- 停止條件：同樣的錯誤連續兩次，或同一個切片呼叫 subagent 滿 8 次。停下時保留現場。完整規則在 `SKILL.md` 第 4 節。
+- 停止條件：同樣的錯誤連續兩次，或同一個切片呼叫 subagent 滿 8 次。停下時保留現場。完整規則在 `SKILL.md` 第 4 節，同樣錯誤的判斷方法在 `references/failure-handling.md`。
 - 查進度：讀 `slices.md`。
 - 查 lead 給 subagent 的內容：使用者在聊天點 **Open Subagent**，那是唯讀畫面。[[Subagents]][subagents]
 - 接續中斷的工作：重新送出同一個指令，lead 會從第一個未完成的切片開始。有未提交的改動時會先問使用者。
@@ -273,7 +273,7 @@ Local 已棄用，官方說會在 2027 年 2 月移除，不建議使用。[[har
 
 ## 10. 未實測清單
 
-- [ ] `/openspec-lead` 能啟動，並讀到 `templates/`
+- [ ] `/openspec-lead` 能啟動，並讀到 `references/` 與 `templates/`
 - [ ] Agent 能用 `task` 呼叫三個 agent
 - [ ] 不認得的工具名稱被忽略，其餘工具正常
 - [ ] generator 能改檔，evaluator 能在 subagent 裡操作瀏覽器
