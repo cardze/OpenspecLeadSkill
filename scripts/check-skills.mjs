@@ -1,6 +1,6 @@
 // 檢查 skill 是否符合 docs/skill-authoring.md。用法：node scripts/check-skills.mjs [repo 根目錄]
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { dirname, join, posix, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const MAX_LINES = 100;
@@ -25,6 +25,15 @@ const skillDir = (path) => {
   console.warn(`注意：${path} 是文字檔，不是符號連結，改為檢查 ${target}。Claude Code 可能無法載入它。`);
   return target;
 };
+
+// 取出 Markdown 連結的相對路徑（以 skill 資料夾為起點），略過程式碼範例、網址和頁內錨點
+function links(lines, file) {
+  const text = lines.join("\n").replace(/^(```+|~~~+)[\s\S]*?^\1/gm, "").replace(/`[^`\n]*`/g, "");
+  return [...text.matchAll(/\]\(\s*<?([^)\s>]+)|^\[[^\]]+\]:\s*<?([^\s>]+)/gm)]
+    .map((m) => (m[1] ?? m[2]).split("#")[0])
+    .filter((target) => target && !/^[a-z][a-z0-9+.-]*:/i.test(target))
+    .map((target) => posix.join(posix.dirname(file), target));
+}
 
 // shortcut: 只接受單行的 name 與 description，需要多行 YAML 時改用 YAML 套件
 function field(lines, key, file) {
@@ -62,12 +71,33 @@ function checkSkill(root, name) {
       fail(main, `description 有 ${[...description].length} 字，上限是 1024 字`);
   }
 
-  for (const file of readdirSync(dir, { recursive: true })) {
+  const entries = readdirSync(dir, { recursive: true })
+    .map((f) => f.replaceAll("\\", "/"))
+    .filter((f) => !f.split("/").some((part) => part.startsWith("."))); // 例如 .DS_Store
+  const linkedFrom = new Map(entries.map((f) => [f, []]));
+  for (const file of entries.filter((f) => f.endsWith(".md"))) {
+    for (const target of links(readLines(join(dir, file)), file)) {
+      // 用清單比對才分得出大小寫，macOS 和 Windows 的檔案系統分不出來
+      if (linkedFrom.has(target)) linkedFrom.get(target).push(file);
+      else if (!target.startsWith("../") || !existsSync(join(dir, target)))
+        fail(`${label}/${file}`, `連結指向不存在的檔案 ${target}`);
+    }
+  }
+  for (const [file, from] of linkedFrom) {
+    if (file === "SKILL.md" || from.includes("SKILL.md") || statSync(join(dir, file)).isDirectory()) continue;
+    const others = from.filter((f) => f !== file);
+    fail(
+      `${label}/${file}`,
+      others.length ? `SKILL.md 沒有直接連結，只有 ${others.join("、")} 連到它` : "孤兒檔，沒有任何檔案連到它",
+    );
+  }
+
+  for (const file of entries) {
     if (!file.endsWith(".md") || file === "SKILL.md") continue;
     const ref = readLines(join(dir, file));
     const hasToc = ref.slice(0, TOC_WITHIN).some((l) => /^#+\s*(目錄|(table of )?contents)\s*$/i.test(l));
     if (ref.length > MAX_LINES && !hasToc)
-      fail(`${label}/${file.replaceAll("\\", "/")}`, `${ref.length} 行，超過 ${MAX_LINES} 行要在前 ${TOC_WITHIN} 行內有「## 目錄」`);
+      fail(`${label}/${file}`, `${ref.length} 行，超過 ${MAX_LINES} 行要在前 ${TOC_WITHIN} 行內有「## 目錄」`);
   }
 }
 
