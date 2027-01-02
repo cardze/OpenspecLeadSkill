@@ -167,7 +167,7 @@ git add -- "${F[@]}" && git commit -m "Link openspec-lead for Claude Code" -- "$
 ## 5. 執行過程與產出
 
 1. 準備：讀 change 文件；目前在預設分支時建立 `change/<名稱>` 分支；沒有 `openspec/verify-manual.md` 就建立。
-2. 規劃：把 task 分成 A 基礎建設、B 純邏輯、C 使用者可見行為，再依「做完後真人能不能實際操作並驗證一個完整結果」組成切片，寫入 change 資料夾的 `slices.md`。`code-reviewer` 檢查一次分類，然後直接開工，不等使用者回覆。
+2. 規劃：把 task 分成 A 基礎建設、B 純邏輯、C 使用者可見行為，再依「做完後真人能不能實際操作並驗證一個完整結果」組成切片，寫入 change 資料夾的 `slices.md`。tasks.md 的寫法讓人太晚才有東西可以操作時，lead 會先提出改法並**等使用者回覆一次**，同意才改。接著 `code-reviewer` 檢查一次分類，然後直接開工，不再等回覆。
 3. 每個切片依序執行，一次只跑一個 subagent：`generator` 實作 → lead 跑編譯、型別檢查、migration，含 B 或 C 時加單元測試 → `code-reviewer` 靜態審查 → lead 把這一片的步驟寫進「真人驗收步驟」→ 含 C 時由 `evaluator` 實際操作驗證 → 提交一個本機 commit，不 push，也不等真人驗收。
 4. 結束：列出各切片結果、未經完整驗證的 task 與原因，以及 `openspec/verify-manual.md` 的「真人驗收步驟」。
 

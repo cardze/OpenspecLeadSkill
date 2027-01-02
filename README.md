@@ -20,7 +20,7 @@ T="/替換成/目標專案的絕對路徑"; mkdir -p "$T/.github" "$T/.claude" &
 |---|---|
 | `.github/skills/openspec-lead/SKILL.md` | 分類、切片、派工與失敗處理 |
 | `.github/skills/openspec-lead/templates/` | 每次派工時填入的內容，以及切片紀錄的格式 |
-| `.github/skills/openspec-lead/references/` | 特定情況才讀的細節：失敗處理、驗證手冊的寫法 |
+| `.github/skills/openspec-lead/references/` | 特定情況才讀的細節：失敗處理、驗證手冊的寫法、tasks.md 的調整建議 |
 | `.github/agents/` | generator、code-reviewer、evaluator 的固定角色規則 |
 | `.claude/` | 給 Claude Code 讀的符號連結，指向上面的檔案 |
 | `docs/skill-authoring.md` | skill 撰寫規範，改 skill 前先讀 |

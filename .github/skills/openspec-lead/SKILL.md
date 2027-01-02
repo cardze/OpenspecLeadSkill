@@ -12,8 +12,7 @@ argument-hint: "[change 名稱]"
 
 - 你只能改 `openspec/` 底下的檔案。程式碼的問題，再小也要派給 generator。
 - 所有 subagent 都由你直接呼叫，用內建的委派工具（Copilot harness 是 `task`，Claude Code 是 `Agent`），指定 agent 名稱 `generator`、`code-reviewer` 或 `evaluator`。不要讓 subagent 再叫 subagent。
-- 一次只跑一個 subagent，等它回報後再做下一步。
-- 每次委派都開新的 subagent，不要沿用舊的。它看不到這段對話，所以要把 template 填完整再送出。
+- 一次只跑一個 subagent，等它回報後再做下一步。每次委派都開新的 subagent，不要沿用舊的。它看不到這段對話，所以要把 template 填完整再送出。
 - 派工裡的驗收條件必須逐字照抄 spec，每條註明出自哪個 spec 與情境。不改寫、不合併、不自己加條件。送出前逐條對照原文。
 - 找不到這三個 agent 其中之一時，停下並告訴使用者，不要自己代替它的角色。
 
@@ -58,13 +57,14 @@ argument-hint: "[change 名稱]"
 
 輕量檢查是指：能編譯、型別檢查通過、migration 能套用也能退回。只跑專案適用的項目。migration 只對本機或測試用的資料庫執行。
 
-規劃完、開工前依序做：
+排好切片、開工前依序做：
 
-1. 用 [slices template](./templates/slices.md) 在 change 資料夾建立 `slices.md`，並提交。
-2. 填 [分類審查 template](./templates/classification-review.md)，呼叫 `code-reviewer` 檢查一次分類，避免該跑完整驗證的 task 被跳過。
-3. 它認為某個 task 該用更重的類別時，直接採用較重的，不要爭論。例外是使用者自己標的類別：維持標記，並把 reviewer 的理由告訴使用者。
-4. 依新的分類調整切片與驗證深度，把結果記進 `slices.md` 並提交。整個 change 只審查這一次，調整後不再重審。
-5. 用幾句話告訴使用者切片計畫、每片做完後人可以驗證什麼、分類審查改了什麼，以及做到哪些 task 時會跑完整驗證，然後直接開工，不必等回覆。
+1. 檢查 tasks.md 的寫法。某個切片要做到最後人才有東西可以操作，而且重新分組、排序或拆分 task 就能更早驗證時，先讀 [task 寫法建議](./references/task-suggestions.md)，向使用者提出具體改法，停下等回覆，只問這一次。使用者同意才能改，而且不能改變範圍或 spec；不同意就照原樣做。寫法沒問題就不提。
+2. 用 [slices template](./templates/slices.md) 在 change 資料夾建立 `slices.md`，並提交。
+3. 填 [分類審查 template](./templates/classification-review.md)，呼叫 `code-reviewer` 檢查一次分類，避免該跑完整驗證的 task 被跳過。
+4. 它認為某個 task 該用更重的類別時，直接採用較重的，不要爭論。例外是使用者自己標的類別：維持標記，並把 reviewer 的理由告訴使用者。
+5. 依新的分類調整切片與驗證深度，把結果記進 `slices.md` 並提交。整個 change 只審查這一次，調整後不再重審。
+6. 用幾句話告訴使用者切片計畫、每片做完後人可以驗證什麼、分類審查改了什麼，以及做到哪些 task 時會跑完整驗證，然後直接開工。這一步不必等回覆，只有第 1 步提出建議時才要等。
 
 ## 3. 執行每個切片
 
@@ -95,5 +95,4 @@ argument-hint: "[change 名稱]"
 
 1. 在 `slices.md` 寫好「未經完整驗證的 task」，每個都附原因。
 2. 照 [驗證手冊的寫法](./references/verify-manual.md) 更新 `openspec/verify-manual.md` 的「真人驗收步驟」，對照最後的程式與 evaluator 的回報，確認操作、畫面文字和指令都正確。沒有人實際照做過的步驟要標明。
-3. 提交這兩份文件。
-4. 回報每個切片的結果、沒經過完整驗證的 task、真人驗收步驟的位置，以及 code-reviewer 留下的建議。封存 change 由使用者決定。
+3. 提交這兩份文件，然後回報每個切片的結果、沒經過完整驗證的 task、真人驗收步驟的位置，以及 code-reviewer 留下的建議。封存 change 由使用者決定。
