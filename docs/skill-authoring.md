@@ -60,6 +60,8 @@ node scripts/check-skills.mjs
 node --test scripts/check-skills.test.mjs
 ```
 
+推上 GitHub 時，[GitHub Actions](../.github/workflows/check-skills.yml) 會在 Linux 和 Windows 各跑一次這兩個指令。
+
 [spec]: https://agentskills.io/specification
 [vscode]: https://code.visualstudio.com/docs/agents/reference/agent-skills-reference
 [best]: https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices

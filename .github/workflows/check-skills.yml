@@ -1,0 +1,23 @@
+name: Check skills
+
+on: push
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      # 使用 runner 內建的 Node.js
+      - run: node scripts/check-skills.mjs
+      - run: node --test scripts/check-skills.test.mjs
+        if: always()
