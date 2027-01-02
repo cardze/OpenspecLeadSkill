@@ -14,6 +14,7 @@ argument-hint: "[change 名稱]"
 - 所有 subagent 都由你直接呼叫，用內建的委派工具（Copilot harness 是 `task`，Claude Code 是 `Agent`），指定 agent 名稱 `generator`、`code-reviewer` 或 `evaluator`。不要讓 subagent 再叫 subagent。
 - 一次只跑一個 subagent，等它回報後再做下一步。
 - 每次委派都開新的 subagent，不要沿用舊的。它看不到這段對話，所以要把 template 填完整再送出。
+- 派工裡的驗收條件必須逐字照抄 spec，每條註明出自哪個 spec 與情境。不改寫、不合併、不自己加條件。送出前逐條對照原文。
 - 找不到這三個 agent 其中之一時，停下並告訴使用者，不要自己代替它的角色。
 
 ## 1. 準備
@@ -71,12 +72,12 @@ argument-hint: "[change 名稱]"
 2. **確認範圍**：用 `git status openspec/` 確認 generator 沒有改到文件。有的話，只還原 `openspec/` 底下它改的檔案，並記錄下來。
 3. **檢查**：你自己執行這個切片該跑的輕量檢查與單元測試。不要只採信 generator 的回報。
 4. **審查**：檢查通過後，填 [code-reviewer template](./templates/code-reviewer.md)，呼叫 `code-reviewer`。
-5. **完整驗證**：切片含 C，而且前面都通過後，才填 [evaluator template](./templates/evaluator.md)，呼叫 `evaluator`。比對呼叫前後的 `git status` 與 `git diff HEAD --stat`，確認它沒有改到檔案；有改到就停下回報。
+5. **完整驗證**：切片含 C，而且前面都通過後，才填 [evaluator template](./templates/evaluator.md)，呼叫 `evaluator`。只有 evaluator 回報 PASS 才算通過；回報 FAIL 時，就算你認為成品沒錯，也不能自行改判或放行，要照第 4 節處理。每次都要比對呼叫前後的 `git status` 與 `git diff HEAD --stat`，確認它沒有改到檔案；有改到就停下回報。
 6. **收尾**：全部通過後，勾選 tasks.md 中這個切片的 task，寫好結果，把程式碼和文件一起提交成一個本機 commit。不要 push。
 
 ## 4. 失敗處理
 
-檢查、審查或完整驗證失敗，或 subagent 回報 BLOCKED 時，每次重派前都要先照 [失敗處理](./references/failure-handling.md) 判斷並記錄。
+檢查、審查或完整驗證失敗，或 subagent 回報 BLOCKED 時，每次重派前都要先照 [失敗處理](./references/failure-handling.md) 判斷並記錄。evaluator 回報的失敗全部出自你抄錯驗收條件時，改回 spec 原文再請它重驗，每個切片只能一次，呼叫次數照算，以重驗的結果判斷是否通過，以及是否碰到下面的停止條件；呼叫次數已達上限時就不能重驗。
 
 停止條件優先於重試，碰到任何一個就停下回報：
 
